@@ -53,7 +53,7 @@
     }
 
     // Rate-limit operational load with leading-edge operation
-    function throttle(fn, delay = 300) {
+    function throttle(fn, delay = 250) {
         let timeoutId = null;
         let lastExecTime = 0;
 
