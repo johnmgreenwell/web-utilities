@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         yt-live-hide
 // @namespace    http://tampermonkey.net/
-// @version      1.20
+// @version      1.21
 // @description  Hide currently active live videos on youtube subscriptions page
 // @author       John Greenwell (adapted)
 // @match        https://www.youtube.com/*
@@ -15,9 +15,14 @@
         'ytd-rich-item-renderer',
         'ytd-grid-video-renderer',
         'ytd-compact-video-renderer',
-        'ytd-video-renderer',
-        'ytd-item-section-renderer'
+        'ytd-video-renderer'
     ].join(', ');
+
+    function resetChecked() {
+        document.querySelectorAll('[data-live-checked]').forEach(el => {
+            delete el.dataset.liveChecked;
+        });
+    }
 
     // Collect and exclude using query selector elements
     function hideElements() {
@@ -26,7 +31,6 @@
         document.querySelectorAll(CONTAINER_SELECTOR).forEach(element => {
             // Skip elements already checked or hidden
             if (element.dataset.liveChecked === 'true' || element.style.display === 'none') return;
-            element.dataset.liveChecked = 'true';
 
             const badgeText = element.querySelector('.yt-badge-shape__text, .badge-shape-wiz__text, ytd-badge-supported-renderer')?.textContent.toUpperCase() || '';
             const hasActiveAria = element.querySelector('[aria-label*="live now" i], [aria-label*="is live" i], [aria-label*="upcoming" i], [aria-label*="premiere" i]');
@@ -40,7 +44,12 @@
                 hasWatchingText ||
                 (hasLiveOverlay && /^LIVE$/i.test(hasLiveOverlay.textContent.trim()));
 
-            if (isExcluded) element.style.display = 'none';
+            if (isExcluded) {
+                element.style.display = 'none';
+                element.dataset.liveChecked = 'true';
+            } else if (element.querySelector('#video-title, #dismissible')) {
+                element.dataset.liveChecked = 'true';
+            }
         });
     }
 
@@ -68,10 +77,14 @@
 
     // Execute and maintain observation
     const run = throttle(hideElements);
+    const onNav = () => {
+        resetChecked();
+        run();
+    };
     run();
-    new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true });
-    window.addEventListener('yt-navigate-finish', run);
-    window.addEventListener('popstate', run);
+    new MutationObserver(run).observe(document.querySelector('#page-manager') || document.documentElement, { childList: true, subtree: true });
+    window.addEventListener('yt-navigate-finish', onNav);
+    window.addEventListener('popstate', onNav);
 })();
 
 // EOF
