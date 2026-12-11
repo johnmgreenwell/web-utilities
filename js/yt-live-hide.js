@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         yt-live-hide
 // @namespace    http://tampermonkey.net/
-// @version      1.21
+// @version      1.22
 // @description  Hide currently active live videos on youtube subscriptions page
 // @author       John Greenwell (adapted)
 // @match        https://www.youtube.com/*
@@ -32,10 +32,11 @@
             // Skip elements already checked or hidden
             if (element.dataset.liveChecked === 'true' || element.style.display === 'none') return;
 
-            const badgeText = element.querySelector('.yt-badge-shape__text, .badge-shape-wiz__text, ytd-badge-supported-renderer')?.textContent.toUpperCase() || '';
+            const badgeText = element.querySelector('.yt-badge-shape__text, .badge-shape-wiz__text, ytd-badge-supported-renderer')?.textContent.trim().toUpperCase() || '';
             const hasActiveAria = element.querySelector('[aria-label*="live now" i], [aria-label*="is live" i], [aria-label*="upcoming" i], [aria-label*="premiere" i]');
             const hasLiveOverlay = element.querySelector('ytd-thumbnail-overlay-time-status-renderer');
-            const hasWatchingText = /\bwatching\b/i.test(element.textContent);
+            const metaText = element.querySelector('#metadata-line')?.textContent || '';
+            const hasWatchingText = /\bwatching\b/i.test(metaText);
 
             const isExcluded =
                 /\b(LIVE|UPCOMING|PREMIERE)\b/.test(badgeText) ||
