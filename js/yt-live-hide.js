@@ -35,8 +35,7 @@
             const badgeText = element.querySelector('.yt-badge-shape__text, .badge-shape-wiz__text, ytd-badge-supported-renderer')?.textContent.trim().toUpperCase() || '';
             const hasActiveAria = element.querySelector('[aria-label*="live now" i], [aria-label*="is live" i], [aria-label*="upcoming" i], [aria-label*="premiere" i]');
             const hasLiveOverlay = element.querySelector('ytd-thumbnail-overlay-time-status-renderer');
-            const metaText = element.querySelector('#metadata-line')?.textContent || '';
-            const hasWatchingText = /\bwatching\b/i.test(metaText);
+            const hasWatchingText = /(?:\d[\d,.kKmM]*\s+)?watching\b/i.test(element.textContent);
 
             const isExcluded =
                 /\b(LIVE|UPCOMING|PREMIERE)\b/.test(badgeText) ||
