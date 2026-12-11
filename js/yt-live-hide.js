@@ -38,11 +38,11 @@
             const hasWatchingText = /(?:\d[\d,.kKmM]*\s+)?watching\b/i.test(element.textContent);
 
             const isExcluded =
-                /\b(LIVE|UPCOMING|PREMIERE)\b/.test(badgeText) ||
-                element.querySelector('.badge-style-type-live-now, .badge-style-type-live-now-alternate, .yt-spec-avatar-shape--live-ring, ytd-thumbnail-overlay-badge-renderer') ||
-                hasActiveAria ||
-                hasWatchingText ||
-                (hasLiveOverlay && /^LIVE$/i.test(hasLiveOverlay.textContent.trim()));
+                /\b(LIVE|UPCOMING|PREMIERE)\b/.test(badgeText)
+                || element.querySelector('.badge-style-type-live-now, .badge-style-type-live-now-alternate, .yt-spec-avatar-shape--live-ring, ytd-thumbnail-overlay-badge-renderer')
+                || hasActiveAria
+                || hasWatchingText
+                || (hasLiveOverlay && /^LIVE$/i.test(hasLiveOverlay.textContent.trim()));
 
             if (isExcluded) {
                 element.style.display = 'none';
