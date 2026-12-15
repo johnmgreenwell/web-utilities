@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         yt-live-hide
 // @namespace    http://tampermonkey.net/
-// @version      1.22
+// @version      1.23
 // @description  Hide currently active live videos on youtube subscriptions page
 // @author       John Greenwell (adapted)
 // @match        https://www.youtube.com/*
@@ -78,7 +78,9 @@
     // Execute and maintain observation
     const run = throttle(hideElements);
     const onNav = () => {
-        resetChecked();
+        if (window.location.pathname.startsWith('/feed/subscriptions')) {
+            resetChecked();
+        }
         run();
     };
     run();
